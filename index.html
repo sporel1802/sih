@@ -1,499 +1,1032 @@
 <!DOCTYPE html>
-<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Stress Assessment Chatbot</title>
+    <title>EduCare - College Mental Health Support</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --primary: #5a7baf;
+            --secondary: #7c9bc9;
+            --accent: #ff7f50;
+            --light: #fdfdff;
+            --dark: #2c3e50;
+            --text-primary: #34495e;
+            --text-secondary: #7f8c8d;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+            --low-stress-color: #2ECC71;
+            --moderate-stress-color: #F1C40F;
+            --high-stress-color: #E74C3C;
+        }
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Poppins', sans-serif;
         }
-        
+        html {
+            scroll-behavior: smooth;
+        }
         body {
-            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-            color: #333;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
+            background-color: #f8f9fa;
+            color: var(--text-primary);
+            line-height: 1.7;
         }
-        
         .container {
             width: 100%;
-            max-width: 1200px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 20px;
         }
-        
+        .animated-section {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .animated-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
         header {
-            text-align: center;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.9);
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-            margin-bottom: 20px;
-        }
-        
-        h1 {
-            color: #2575fc;
-            margin-bottom: 10px;
-            font-size: 2.5rem;
-        }
-        
-        .tagline {
-            color: #6a11cb;
-            font-size: 1.2rem;
-            margin-bottom: 20px;
-        }
-        
-        .quote {
-            font-style: italic;
-            color: #555;
-            padding: 15px;
-            background: #f8f9fa;
-            border-left: 5px solid #6a11cb;
-            border-radius: 5px;
-            margin: 15px 0;
-        }
-        
-        .main-content {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        
-        .chatbot-container {
-            flex: 2;
-            min-width: 300px;
             background: white;
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            color: var(--dark);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            transition: padding 0.3s ease;
+        }
+        nav {
             display: flex;
-            flex-direction: column;
-            height: 600px;
+            justify-content: space-between;
+            align-items: center;
         }
-        
-        .chat-header {
-            background: #6a11cb;
-            color: white;
-            padding: 15px;
-            text-align: center;
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
-        
-        .chat-messages {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
             display: flex;
-            flex-direction: column;
-            gap: 15px;
-            background: #f8f9fa;
+            align-items: center;
         }
-        
-        .message {
-            max-width: 80%;
-            padding: 12px 15px;
-            border-radius: 10px;
-            line-height: 1.5;
+        .logo i {
+            margin-right: 10px;
+            color: var(--accent);
         }
-        
-        .bot-message {
-            background: white;
-            border: 1px solid #ddd;
-            align-self: flex-start;
-            border-bottom-left-radius: 0;
-        }
-        
-        .user-message {
-            background: #2575fc;
-            color: white;
-            align-self: flex-end;
-            border-bottom-right-radius: 0;
-        }
-        
-        .chat-input {
+        .nav-links {
             display: flex;
-            padding: 15px;
-            background: white;
-            border-top: 1px solid #eee;
+            list-style: none;
+            align-items: center;
         }
-        
-        .chat-input input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 25px;
-            outline: none;
-            font-size: 1rem;
+        .nav-links li { margin-left: 2rem; }
+        .nav-links a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding-bottom: 5px;
         }
-        
-        .chat-input button {
-            background: #6a11cb;
-            color: white;
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a:hover::after { width: 100%; }
+        .btn {
+            padding: 10px 24px;
+            border-radius: 50px;
             border: none;
-            border-radius: 50%;
-            width: 45px;
-            height: 45px;
-            margin-left: 10px;
             cursor: pointer;
-            transition: background 0.3s;
-        }
-        
-        .chat-input button:hover {
-            background: #2575fc;
-        }
-        
-        .upload-section {
-            flex: 1;
-            min-width: 300px;
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-        
-        .upload-header {
-            color: #6a11cb;
-            text-align: center;
-            margin-bottom: 10px;
-            font-size: 1.5rem;
-        }
-        
-        .upload-area {
-            border: 2px dashed #6a11cb;
-            border-radius: 10px;
-            padding: 30px;
-            text-align: center;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        
-        .upload-area:hover {
-            background: #f8f9fa;
-        }
-        
-        .upload-icon {
-            font-size: 3rem;
-            color: #2575fc;
-            margin-bottom: 15px;
-        }
-        
-        .recommendations {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-            margin-top: 20px;
-        }
-        
-        .recommendations h2 {
-            color: #6a11cb;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        
-        .recommendation-cards {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .card {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 20px;
-            width: 250px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s;
-        }
-        
-        .card:hover {
-            transform: translateY(-5px);
-        }
-        
-        .card i {
-            font-size: 2.5rem;
-            color: #2575fc;
-            margin-bottom: 15px;
-        }
-        
-        .card h3 {
-            color: #6a11cb;
-            margin-bottom: 10px;
-        }
-        
-        .progress-bar {
-            height: 8px;
-            background: #eee;
-            border-radius: 4px;
-            overflow: hidden;
-            margin: 20px 0;
-        }
-        
-        .progress {
-            height: 100%;
-            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
-            width: 0%;
-            transition: width 0.5s;
-        }
-        
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
             font-size: 0.9rem;
         }
-        
-        @media (max-width: 768px) {
-            .main-content {
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            margin-left: 1.5rem;
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: 2px solid var(--accent);
+        }
+        .btn-primary:hover {
+            background: #ff6a38;
+            border-color: #ff6a38;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+        .hero {
+            padding: 6rem 0;
+            background-color: var(--primary);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath opacity='.5' d='M96 95h4v1h-4v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9zm-1 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9z'/%3E%3Cpath d='M6 5V0h1v5h4v1H6v4H5V6H0V5h5z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: white;
+            text-align: center;
+        }
+        .hero-content { max-width: 800px; margin: 0 auto; }
+        .hero img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .hero p { font-size: 1.2rem; margin-bottom: 2.5rem; opacity: 0.95; max-width: 650px; margin-left: auto; margin-right: auto;}
+        section { padding: 6rem 0; }
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+        .features { background: var(--light); }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-bottom: 4px solid var(--primary);
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+        .feature-card h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+            font-size: 1.4rem;
+        }
+        .feature-card p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+        .tabs-section { background: #f8f9fa; }
+        .tab-headers {
+            display: flex;
+            justify-content: center;
+            margin: 3rem 0 2rem;
+            flex-wrap: wrap;
+            border-radius: 50px;
+            background: white;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+            padding: 8px;
+        }
+        .tab-header {
+            padding: 0.8rem 1.8rem;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+        .tab-header.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(90, 123, 175, 0.4);
+        }
+        .tab-content {
+            background: white;
+            border-radius: 12px;
+            padding: 3rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+            min-height: 400px;
+        }
+        .tab-pane { display: none; animation: fadeIn 0.5s; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-pane.active { display: block; }
+        .tab-pane h3 { font-size: 1.8rem; color: var(--primary); margin-bottom: 1rem; }
+        .tab-pane p { color: var(--text-secondary); }
+        .chatbot-container {
+            width: 100%;
+            max-width: 600px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: auto;
+        }
+        .chatbot-container .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .chatbot-container .header h1 {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+        .chatbot-container .header p {
+            color: gray;
+            margin-top: -10px;
+        }
+        .card, .result-card {
+            background-color: #FFFFFF;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .result-card h1 {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        .result-card .section-title {
+            font-weight: 600;
+            border-bottom: 2px solid #ECF0F1;
+            padding-bottom: 10px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            font-weight: 500;
+            text-align: center;
+        }
+        .option:hover {
+            background-color: #F5F5F5;
+            border-color: var(--secondary);
+        }
+        .option.selected {
+            background-color: var(--secondary);
+            color: #FFFFFF;
+            border-color: var(--secondary);
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+        .nav-btn, .restart-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        .nav-btn.next-btn {
+            background-color: var(--secondary);
+            color: white;
+        }
+        .nav-btn.prev-btn {
+            background-color: #BDC3C7;
+            color: var(--primary);
+        }
+        .nav-btn:hover {
+            opacity: 0.9;
+        }
+        .prev-btn:disabled {
+            background-color: #F0F0F0;
+            cursor: not-allowed;
+            color: #BDC3C7;
+        }
+        #motivation-quotes .quote-box {
+            background-color: #F8F9F9;
+            padding: 15px;
+            border-left: 5px solid var(--secondary);
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-style: italic;
+            font-size: 0.95em;
+        }
+        .toggle-title {
+            cursor: pointer;
+            display: block;
+        }
+        .toggle-title:after {
+            content: ' ▼';
+            float: right;
+            transition: transform 0.3s ease;
+        }
+        .toggle-title.open:after {
+            transform: rotate(180deg);
+        }
+        .suggestions-content a {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .suggestions-content a:hover {
+            text-decoration: underline;
+        }
+        .stress-low { color: var(--low-stress-color); }
+        .stress-moderate { color: var(--moderate-stress-color); }
+        .stress-high { color: var(--high-stress-color); }
+        .restart-btn {
+            background-color: var(--primary);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+        footer {
+            background: var(--dark);
+            color: #bdc3c7;
+            padding: 5rem 0 2rem;
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        .footer-section h3 { margin-bottom: 1.5rem; color: var(--accent); font-size: 1.2rem; }
+        .footer-section p { line-height: 1.8; }
+        .footer-section ul { list-style: none; }
+        .footer-section li { margin-bottom: 0.8rem; }
+        .footer-section a { color: #bdc3c7; text-decoration: none; transition: color 0.3s; }
+        .footer-section a:hover { color: white; padding-left: 5px;}
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #34495e;
+            font-size: 0.9rem;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: white;
+            padding: 2.5rem 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-content h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary);
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .close-btn:hover { color: var(--dark); }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(90, 123, 175, 0.2);
+        }
+        .modal-content .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            margin-top: 1rem;
+        }
+        .modal-switch-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-secondary);
+        }
+        .modal-switch-link a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .modal-switch-link a:hover { text-decoration: underline; }
+        @media (max-width: 992px) {
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                height: 100vh;
+                width: 280px;
+                background-color: white;
                 flex-direction: column;
+                justify-content: flex-start;
+                padding-top: 8rem;
+                box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+                transition: right 0.4s ease-in-out;
             }
-            
-            h1 {
-                font-size: 2rem;
-            }
+            .nav-links.active { right: 0; }
+            .nav-links li { margin: 1.5rem 0; width: 100%; text-align: center; }
+            .btn-outline { margin-left: 0; }
+            .hamburger { display: block; }
+            .hero h1 { font-size: 2.8rem; }
+            .hero p { font-size: 1.1rem; }
+            section { padding: 4rem 0; }
+        }
+        @media (max-width: 768px) {
+            .tab-header { padding: 0.8rem 1.2rem; font-size: 0.9rem; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Student Stress Assessment Tool</h1>
-            <p class="tagline">Understand your stress levels and get personalized recommendations</p>
-            <div class="quote">
-                <i class="fas fa-quote-left"></i> 
-                "The greatest weapon against stress is our ability to choose one thought over another." - William James
-                <i class="fas fa-quote-right"></i>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <span>EduCare</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#resources">Tools</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="#" class="btn btn-outline" id="loginBtn">Login</a></li>
+                </ul>
+                <div class="hamburger"><i class="fas fa-bars"></i></div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content animated-section visible">
+                <img src="https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?q=80&w=2086&auto=format&fit=crop" alt="Motivational Image">
+                <p>A confidential and accessible platform designed to support student mental wellness with AI-guided tools, professional resources, and peer support.</p>
+                <a href="#" class="btn btn-primary" id="registerBtn">Get Started Today</a>
             </div>
-        </header>
-        
-        <div class="main-content">
-            <div class="chatbot-container">
-                <div class="chat-header">
-                    <i class="fas fa-robot"></i> Stress Assessment Chatbot
+        </div>
+    </section>
+
+    <section class="features animated-section" id="features">
+        <div class="container">
+            <h2 class="section-title">Our Core Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-robot"></i></div>
+                    <h3>AI-guided First-Aid</h3>
+                    <p>Interactive chat system provides immediate coping strategies and refers to professionals when needed.</p>
                 </div>
-                <div class="chat-messages" id="chat-messages">
-                    <div class="message bot-message">
-                        Hi there! I'm here to help you assess your stress levels and provide personalized recommendations. Let's start with a few questions.
-                    </div>
-                    <div class="message bot-message">
-                        What year are you in? (Freshman, Sophomore, Junior, Senior)
-                    </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
+                    <h3>Confidential Booking</h3>
+                    <p>Schedule appointments with campus counselors or mental health helplines with complete privacy.</p>
                 </div>
-                <div class="chat-input">
-                    <input type="text" id="user-input" placeholder="Type your answer here...">
-                    <button id="send-btn"><i class="fas fa-paper-plane"></i></button>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-book-open"></i></div>
+                    <h3>Resource Hub</h3>
+                    <p>Access videos, relaxation audio, and wellness guides in multiple regional languages.</p>
                 </div>
-            </div>
-            
-            <div class="upload-section">
-                <h2 class="upload-header"><i class="fas fa-video"></i> Video Upload</h2>
-                <p>If you'd like, you can upload a short video describing how you're feeling. This is optional but can help us provide better recommendations.</p>
-                
-                <div class="upload-area" id="upload-area">
-                    <div class="upload-icon">
-                        <i class="fas fa-cloud-upload-alt"></i>
-                    </div>
-                    <p>Click or drag a video file to upload</p>
-                    <p class="small">(Max file size: 50MB)</p>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-users"></i></div>
+                    <h3>Peer Support Forum</h3>
+                    <p>A moderated forum with trained student volunteers for sharing experiences and support.</p>
                 </div>
-                
-                <div class="progress-bar">
-                    <div class="progress" id="upload-progress"></div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Admin Analytics</h3>
+                    <p>Anonymous data for institutions to recognize trends and plan effective interventions.</p>
                 </div>
-                
-                <div class="message bot-message">
-                    <i class="fas fa-info-circle"></i> Your video is encrypted and secure. We respect your privacy.
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Complete Anonymity</h3>
+                    <p>Your privacy is protected. Use our services without fear of judgment or exposure.</p>
                 </div>
             </div>
         </div>
-        
-        <div class="recommendations">
-            <h2><i class="fas fa-sliders-h"></i> Recommendations will appear here</h2>
-            <p class="tagline">Complete the assessment to get personalized stress management recommendations</p>
+    </section>
+
+    <section class="tabs-section animated-section" id="resources">
+        <div class="container">
+            <h2 class="section-title">Explore Our Tools</h2>
+            <div class="tab-headers">
+                <div class="tab-header active" data-tab="chatbot">AI Chat Support</div>
+                <div class="tab-header" data-tab="booking">Book Appointment</div>
+                <div class="tab-header" data-tab="resources">Resource Library</div>
+                <div class="tab-header" data-tab="peer">Peer Forum</div>
+            </div>
             
-            <div class="recommendation-cards">
-                <div class="card">
-                    <i class="fas fa-gamepad"></i>
-                    <h3>Interactive Activities</h3>
-                    <p>Engaging games to reduce stress</p>
+            <div class="tab-content">
+                <div class="tab-pane active" id="chatbot">
+                    <div class="chatbot-container">
+                        <div class="header">
+                            <h1>🤖 Stress Detection Chatbot for Students</h1>
+                            <p>Answer step by step to learn about your stress level. You can also go back and change your answers.</p>
+                        </div>
+                        <div class="card" id="question-card">
+                            <div id="question-text"></div>
+                            <div id="options-container" class="options-container"></div>
+                            <div class="navigation">
+                                <button id="prev-btn" class="nav-btn prev-btn">⬅ Previous</button>
+                                <button id="next-btn" class="nav-btn next-btn">Next ➡</button>
+                            </div>
+                        </div>
+                        <div class="result-card" id="result-card" style="display:none;">
+                            <div class="result-section">
+                                <h3 class="section-title">📊 Stress Level Result</h3>
+                                <h1 id="stress-level-result"></h1>
+                            </div>
+                            <div class="motivation-section">
+                                <h3 class="section-title">💡 A Little Motivation for You</h3>
+                                <div id="motivation-quotes"></div>
+                            </div>
+                            <div class="relief-section">
+                                <h3 class="section-title toggle-title">Suggested Relief System</h3>
+                                <div id="relief-suggestions" class="suggestions-content" style="display:none;"></div>
+                            </div>
+                            <button id="restart-btn" class="restart-btn">🔄 Restart Test</button>
+                        </div>
+                    </div>
                 </div>
-                
-                <div class="card">
-                    <i class="fas fa-film"></i>
-                    <h3>Calming Media</h3>
-                    <p>Videos and music to relax</p>
+                <div class="tab-pane" id="booking">
+                    <h3>Book a Confidential Appointment</h3>
+                    <p>Select a counselor and time slot that works for you. All appointments are completely confidential. Our integrated calendar system makes it easy to find an opening with a verified professional.</p>
                 </div>
-                
-                <div class="card">
-                    <i class="fas fa-user-md"></i>
-                    <h3>Professional Support</h3>
-                    <p>Resources when you need them</p>
+                <div class="tab-pane" id="resources-pane">
+                    <h3>Mental Health Resource Library</h3>
+                    <p>Access a curated library of videos, articles, and audio guides to support your mental wellness journey. Topics include stress management, mindfulness, healthy habits, and more, available in multiple languages.</p>
+                </div>
+                <div class="tab-pane" id="peer">
+                    <h3>Peer Support Network</h3>
+                    <p>Connect with trained student volunteers in a safe, moderated online forum. It's a space to share experiences, offer support, and know that you are not alone in what you're going through.</p>
                 </div>
             </div>
         </div>
-        
-        <div class="footer">
-            <p>© 2023 Student Stress Assessment Tool | Privacy Policy | Terms of Service</p>
+    </section>
+    
+    <section class="features animated-section" id="about">
+        <div class="container">
+            <h2 class="section-title">About MindCare</h2>
+            <p style="text-align: center; max-width: 800px; margin: 0 auto 2rem; color: var(--text-secondary);">MindCare was born from a desire to make mental health support more accessible and less stigmatized for college students. We believe that everyone deserves confidential, immediate, and effective care. Our platform integrates technology and human connection to provide a comprehensive support system, empowering students to take control of their mental well-being and thrive during their academic journey.</p>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>MindCare</h3>
+                    <p>A comprehensive digital psychological intervention system designed for higher education institutions.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#resources">Tools</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#" id="footerLoginLink">Login/Sign Up</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> support@mindcare.edu</p>
+                    <p><i class="fas fa-phone"></i> Campus Helpline: XXXX-XXXX</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Department of Student Welfare</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 MindCare. All rights reserved. | Privacy Policy</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Welcome Back</h2>
+            <form>
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            <p class="modal-switch-link">
+                Don't have an account? <a id="switchToRegister">Register here</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>Create Your Account</h2>
+            <form>
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <input type="text" id="registerName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email Address</label>
+                    <input type="email" id="registerEmail" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" placeholder="Create a password" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerRole">I am a:</label>
+                    <select id="registerRole" name="role" required>
+                        <option value="" disabled selected>Select your role</option>
+                        <option value="patient">Student / Patient</option>
+                        <option value="doctor">Doctor / Counselor</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+            <p class="modal-switch-link">
+                Already have an account? <a id="switchToLogin">Login here</a>
+            </p>
         </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const chatMessages = document.getElementById('chat-messages');
-            const userInput = document.getElementById('user-input');
-            const sendBtn = document.getElementById('send-btn');
-            const uploadArea = document.getElementById('upload-area');
-            const uploadProgress = document.getElementById('upload-progress');
-            
-            let currentQuestion = 0;
-            const questions = [
-                "What year are you in? (Freshman, Sophomore, Junior, Senior)",
-                "Do you often feel burdened by exams or projects? (Often/Sometimes/Never)",
-                "Do you feel anxious about your studies or future career? (Yes/Somewhat/No)",
-                "Do you have difficulty concentrating on your studies? (Yes/Somewhat/No)",
-                "How is your sleep quality and energy level? (Good/Fair/Poor)",
-                "Do you have a support system (friends, family, mentors) you can talk to? (Yes/Somewhat/No)",
-                "What are your main coping strategies when you feel stressed?",
-                "On a scale of 1-5, how would you rate your overall stress level? (1 being low, 5 being high)"
-            ];
-            
-            // Send message when button is clicked
-            sendBtn.addEventListener('click', handleUserResponse);
-            
-            // Send message when Enter is pressed
-            userInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    handleUserResponse();
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabHeaders = document.querySelectorAll('.tab-header');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+        
+        tabHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                tabHeaders.forEach(h => h.classList.remove('active'));
+                tabPanes.forEach(p => p.classList.remove('active'));
+                
+                header.classList.add('active');
+                
+                const tabId = header.getAttribute('data-tab');
+                let targetPane = document.getElementById(tabId);
+                
+                if (tabId === 'resources') {
+                    targetPane = document.getElementById('resources-pane');
+                }
+
+                if(targetPane) {
+                    targetPane.classList.add('active');
                 }
             });
-            
-            function handleUserResponse() {
-                const userText = userInput.value.trim();
-                if (userText === '') return;
-                
-                // Add user message to chat
-                addMessage(userText, 'user');
-                
-                // Clear input
-                userInput.value = '';
-                
-                // Process response and show next question
-                setTimeout(() => {
-                    currentQuestion++;
-                    
-                    if (currentQuestion < questions.length) {
-                        addMessage(questions[currentQuestion], 'bot');
-                    } else {
-                        // Assessment complete
-                        addMessage("Thank you for completing the assessment! Analyzing your responses...", 'bot');
-                        
-                        // Show recommendations after a delay
-                        setTimeout(showRecommendations, 2000);
-                    }
-                }, 1000);
-            }
-            
-            function addMessage(text, sender) {
-                const messageDiv = document.createElement('div');
-                messageDiv.classList.add('message');
-                messageDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
-                messageDiv.textContent = text;
-                
-                chatMessages.appendChild(messageDiv);
-                
-                // Scroll to bottom
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-            
-            function showRecommendations() {
-                const recommendationsSection = document.querySelector('.recommendations');
-                recommendationsSection.innerHTML = `
-                    <h2><i class="fas fa-sliders-h"></i> Your Personalized Recommendations</h2>
-                    <p class="tagline">Based on your assessment, here are some resources to help manage your stress</p>
-                    
-                    <div class="recommendation-cards">
-                        <div class="card">
-                            <i class="fas fa-gamepad"></i>
-                            <h3>Mindful Gaming</h3>
-                            <p>Try these relaxing games: "Calm", "Prune", "Monument Valley"</p>
-                        </div>
-                        
-                        <div class="card">
-                            <i class="fas fa-film"></i>
-                            <h3>Guided Meditation</h3>
-                            <p>Watch: "10-Minute Meditation for Students" on YouTube</p>
-                        </div>
-                        
-                        <div class="card">
-                            <i class="fas fa-user-md"></i>
-                            <h3>Counseling Resources</h3>
-                            <p>Contact student health services for a consultation</p>
-                        </div>
-                        
-                        <div class="card">
-                            <i class="fas fa-running"></i>
-                            <h3>Physical Activity</h3>
-                            <p>Try a 15-minute walk daily to reduce stress</p>
-                        </div>
-                    </div>
-                    
-                    <div class="message bot-message" style="margin-top: 20px;">
-                        <i class="fas fa-lightbulb"></i> Remember to take breaks and practice self-care. Your mental health is important!
-                    </div>
-                `;
-            }
-            
-            // Upload area functionality
-            uploadArea.addEventListener('click', function() {
-                simulateUpload();
+        });
+
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = hamburger.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+
+        const animatedSections = document.querySelectorAll('.animated-section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
             });
+        }, {
+            threshold: 0.1
+        });
+
+        animatedSections.forEach(section => {
+            observer.observe(section);
+        });
+
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const footerLoginLink = document.getElementById('footerLoginLink');
+        const closeBtns = document.querySelectorAll('.close-btn');
+        const modalOverlays = document.querySelectorAll('.modal-overlay');
+        const switchToRegister = document.getElementById('switchToRegister');
+        const switchToLogin = document.getElementById('switchToLogin');
+
+        const openModal = (modal) => modal.classList.add('active');
+        const closeModal = (modal) => modal.classList.remove('active');
+
+        loginBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal(loginModal);
+        });
+        registerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal(registerModal);
+        });
+        footerLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            openModal(loginModal);
+        });
+        closeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                closeModal(loginModal);
+                closeModal(registerModal);
+            });
+        });
+        modalOverlays.forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal(overlay);
+                }
+            });
+        });
+        switchToRegister.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeModal(loginModal);
+            openModal(registerModal);
+        });
+        switchToLogin.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeModal(registerModal);
+            openModal(loginModal);
+        });
+
+        const questionCard = document.getElementById('question-card');
+        const resultCard = document.getElementById('result-card');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const stressLevelResult = document.getElementById('stress-level-result');
+        const motivationQuotesContainer = document.getElementById('motivation-quotes');
+        const reliefSuggestionsContainer = document.getElementById('relief-suggestions');
+        const toggleTitle = document.querySelector('.toggle-title');
+
+        const state = {
+            step: "Q0",
+            answers: {},
+            history: [],
+            result: null
+        };
+
+        const questions = {
+            "Q0": { text: "What year are you currently in?", options: ["1st", "2nd", "3rd", "Final year", "Postgraduate"] },
+            "Q1": { text: "Do you feel burdened by exams, projects, or assignments?", options: ["Never", "Sometimes", "Often", "Always"] },
+            "Q2": { text: "Do you frequently feel anxious or restless about your studies or career?", options: ["Yes", "No", "Sometimes"] },
+            "Q3": { text: "Do you find it difficult to concentrate on your studies or tasks?", options: ["Yes", "No", "Sometimes"] },
+            "Q4": { text: "How is your sleep quality?", options: ["Good", "Disturbed", "Very Poor"] },
+            "Q5": { text: "Do you often feel tired, fatigued, or have headaches due to study pressure?", options: ["Yes", "No", "Sometimes"] },
+            "Q6": { text: "Do you have someone (friends/family/mentors) to share your problems with?", options: ["Yes", "No", "Rarely"] },
+            "Q7": { text: "Do you use healthy coping strategies or unhealthy ones?", options: ["Healthy", "Unhealthy", "Mix"] },
+            "Q8": { text: "On a scale of 1–5, how stressed do you feel on most days?", options: [1, 2, 3, 4, 5] }
+        };
+
+        function nextStep(current, answer) {
+            if (current === "Q0") return "Q1";
+            if (current === "Q1") return (answer === "Never") ? "Q4" : "Q2";
+            if (current === "Q2") return (answer === "No") ? "Q4" : "Q3";
+            if (current === "Q3") return "Q4";
+            if (current === "Q4") return "Q5";
+            if (current === "Q5") return "Q6";
+            if (current === "Q6") return "Q7";
+            if (current === "Q7") return "Q8";
+            if (current === "Q8") return "RESULT";
+            return "Q0";
+        }
+
+        function detectStress(answers) {
+            const q1 = answers["Q1"]?.toLowerCase();
+            const q2 = answers["Q2"]?.toLowerCase();
+            const q3 = answers["Q3"]?.toLowerCase();
+            const q4 = answers["Q4"]?.toLowerCase();
+            const q5 = answers["Q5"]?.toLowerCase();
+            const q8 = parseInt(answers["Q8"] || 3, 10);
+
+            if (q1 === "never" && q4 === "good" && q5 === "no" && q8 <= 2) {
+                return { text: "✅ Low Stress", className: "stress-low" };
+            } else if ((q1 === "sometimes" || q1 === "often") || q4 === "disturbed" || q5 === "sometimes" || q8 === 3) {
+                return { text: "⚠ Moderate Stress", className: "stress-moderate" };
+            } else if ((q1 === "often" || q1 === "always") || q2 === "yes" || q3 === "yes" || q4 === "very poor" || q5 === "yes" || q8 >= 4) {
+                return { text: "❗ High Stress", className: "stress-high" };
+            }
+            return { text: "⚠ Moderate Stress", className: "stress-moderate" };
+        }
+
+        function renderQuestion() {
+            const { text, options } = questions[state.step];
+            questionText.textContent = text;
+            optionsContainer.innerHTML = '';
             
-            function simulateUpload() {
-                uploadArea.innerHTML = `
-                    <div class="upload-icon">
-                        <i class="fas fa-spinner fa-spin"></i>
-                    </div>
-                    <p>Uploading...</p>
-                `;
-                
-                let progress = 0;
-                const interval = setInterval(() => {
-                    progress += 5;
-                    uploadProgress.style.width = `${progress}%`;
-                    
-                    if (progress >= 100) {
-                        clearInterval(interval);
-                        setTimeout(() => {
-                            uploadArea.innerHTML = `
-                                <div class="upload-icon">
-                                    <i class="fas fa-check-circle" style="color: #4CAF50;"></i>
-                                </div>
-                                <p>Upload Complete!</p>
-                                <p class="small">Thank you for your submission</p>
-                            `;
-                            
-                            addMessage("I've received your video and will use it to better understand your situation.", 'bot');
-                        }, 500);
+            options.forEach(option => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                if (state.answers[state.step] === option) {
+                    optionDiv.classList.add('selected');
+                }
+                optionDiv.addEventListener('click', () => {
+                    const prevSelected = optionsContainer.querySelector('.selected');
+                    if (prevSelected) {
+                        prevSelected.classList.remove('selected');
                     }
-                }, 100);
+                    optionDiv.classList.add('selected');
+                    state.answers[state.step] = option;
+                    nextBtn.disabled = false;
+                });
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            nextBtn.disabled = !state.answers[state.step];
+            prevBtn.disabled = state.history.length === 0;
+        }
+
+        function showResults() {
+            questionCard.style.display = 'none';
+            resultCard.style.display = 'block';
+
+            const result = detectStress(state.answers);
+            stressLevelResult.textContent = result.text;
+            stressLevelResult.className = result.className;
+            
+            renderMotivationalQuotes();
+            renderReliefSuggestions(result.text);
+        }
+
+        function renderMotivationalQuotes() {
+            const quotes = [
+                "\"The secret of getting ahead is getting started.\" - Mark Twain",
+                "\"Believe you can and you're halfway there.\" - Theodore Roosevelt",
+                "\"Success is the sum of small efforts, repeated day in and day out.\" - Robert Collier",
+                "\"Don't watch the clock; do what it does. Keep going.\" - Sam Levenson",
+                "\"The expert in anything was once a beginner.\" - Helen Hayes",
+                "\"You are braver than you believe, stronger than you seem, and smarter than you think.\" - A.A. Milne"
+            ];
+            
+            motivationQuotesContainer.innerHTML = quotes.map(quote => `<div class="quote-box">✨ ${quote}</div>`).join('');
+        }
+
+        function renderReliefSuggestions(stressLevel) {
+            let suggestions = [];
+            if (stressLevel.includes("Low")) {
+                suggestions = [
+                    { text: "🎵 Healing Music", url: "https://www.youtube.com/watch?v=2OEL4P1Rz04" },
+                    { text: "🧘 Light Yoga", url: "https://www.youtube.com/watch?v=4K2xTVRDJgA" },
+                    { text: "🎮 Simple Relaxing Game", url: "https://poki.com/en/g/idle-ants" },
+                    { text: "🧘‍♂ Short Meditation", url: "https://www.youtube.com/watch?v=inpok4MKVLM" }
+                ];
+            } else if (stressLevel.includes("Moderate")) {
+                suggestions = [
+                    { text: "🎵 Healing Music Playlist", url: "https://www.youtube.com/watch?v=1ZYbU82GVz4" },
+                    { text: "🧘 Yoga for Stress Relief", url: "https://www.youtube.com/watch?v=7cqzSNgNo1M" },
+                    { text: "🎮 Mind-relaxing Game", url: "https://poki.com/en/g/sushi-party" },
+                    { text: "🧘‍♂ Guided Meditation", url: "https://www.youtube.com/watch?v=ZToicYcHIOU" }
+                ];
+            } else {
+                suggestions = [
+                    { text: "🎵 Deep Relaxation Music", url: "https://www.youtube.com/watch?v=YRJ6xoiRcpQ" },
+                    { text: "🧘 Daily Yoga & Breathing", url: "https://www.youtube.com/watch?v=U5Y7I5F0qfE" },
+                    { text: "🧘‍♂ Long Meditation", url: "https://www.youtube.com/watch?v=O-6f5wQXSu8" },
+                    { text: "💡 Please consult with a *Doctor or Counselor*" }
+                ];
+            }
+
+            reliefSuggestionsContainer.innerHTML = suggestions.map(s => {
+                if (s.url) {
+                    return `<a href="${s.url}" target="_blank">${s.text}</a>`;
+                } else {
+                    return `<p style="color:#E74C3C; font-weight:bold;">${s.text.replace(/\*/g, '')}</p>`;
+                }
+            }).join('');
+        }
+        
+        nextBtn.addEventListener('click', () => {
+            if (state.answers[state.step]) {
+                state.history.push(state.step);
+                state.step = nextStep(state.step, state.answers[state.step]);
+                if (state.step === "RESULT") {
+                    showResults();
+                } else {
+                    renderQuestion();
+                }
             }
         });
+
+        prevBtn.addEventListener('click', () => {
+            if (state.history.length > 0) {
+                state.step = state.history.pop();
+                renderQuestion();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            state.step = "Q0";
+            state.answers = {};
+            state.history = [];
+            state.result = null;
+            questionCard.style.display = 'block';
+            resultCard.style.display = 'none';
+            toggleTitle.classList.remove('open');
+            reliefSuggestionsContainer.style.display = 'none';
+            renderQuestion();
+        });
+
+        toggleTitle.addEventListener('click', () => {
+            const isVisible = reliefSuggestionsContainer.style.display === 'block';
+            reliefSuggestionsContainer.style.display = isVisible ? 'none' : 'block';
+            toggleTitle.classList.toggle('open');
+        });
+
+        renderQuestion();
+    });
     </script>
 </body>
 </html>
